@@ -17,6 +17,7 @@ from .minimax import MiniMaxProvider
 from .mistral import MistralProvider
 from .ollama import OllamaProvider
 from .openai import OpenAIProvider
+from .daoxe import DaoXEProvider
 from .openrouter import OpenRouterProvider
 from .sglang import SGLangProvider
 from .together import TogetherProvider
