@@ -32,6 +32,7 @@ __all__ = [
     "BedrockProvider",
     "CerebrasProvider",
     "ChatGPTOAuthProvider",
+    "DaoXEProvider",
     "DeepSeekProvider",
     "GoogleAIProvider",
     "GoogleVertexProvider",

@@ -20,8 +20,11 @@ class DaoXEProvider(OpenAIProvider):
     DaoXE provider - https://daoxe.com/
 
     DaoXE is a multi-model multi-protocol AI API gateway that provides access to
-    multiple LLM providers (OpenAI, Anthropic, Google, xAI, etc.) through a unified
-    OpenAI-compatible API. Supports Chat Completions, Responses API, and Anthropic Messages.
+    multiple LLM providers (OpenAI, Anthropic, xAI, Zhipu, etc.) through a unified API.
+    It supports OpenAI Chat Completions, OpenAI Responses API, and Anthropic Messages
+    protocol through a single endpoint.
+
+    Not available in mainland China.
     """
 
     provider_type: Literal[ProviderType.daoxe] = Field(ProviderType.daoxe, description="The type of the provider.")
@@ -36,7 +39,9 @@ class DaoXEProvider(OpenAIProvider):
             raise ValueError("No API key provided")
 
         try:
+            # Use async OpenAI client pointed at DaoXE's endpoint
             client = AsyncOpenAI(api_key=api_key, base_url=self.base_url)
+            # Just list models to verify API key works
             await client.models.list()
         except AuthenticationError as e:
             raise LLMAuthenticationError(message=f"Failed to authenticate with DaoXE: {e}", code=ErrorCode.UNAUTHENTICATED)
@@ -64,8 +69,8 @@ class DaoXEProvider(OpenAIProvider):
         """
         Return available DaoXE models.
 
-        DaoXE exposes an OpenAI-compatible /v1/models endpoint.
-        Model IDs are account-scoped (come from user's catalog).
+        DaoXE provides a /v1/models endpoint compatible with the OpenAI models API.
+        Models are dynamically discovered from the gateway.
         """
         from letta.llm_api.openai import openai_get_model_list_async
 
@@ -86,7 +91,7 @@ class DaoXEProvider(OpenAIProvider):
 
             model_name = model["id"]
 
-            # DaoXE may return context_length in the model listing
+            # DaoXE returns context_length in the model listing when available
             if model.get("context_length"):
                 context_window_size = model["context_length"]
             else:
@@ -96,7 +101,7 @@ class DaoXEProvider(OpenAIProvider):
             configs.append(
                 LLMConfig(
                     model=model_name,
-                    model_endpoint_type="daoxe",
+                    model_endpoint_type="openai",
                     model_endpoint=self.base_url,
                     context_window=context_window_size,
                     handle=self.get_handle(model_name),
